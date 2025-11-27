@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>RSA Chat App</title>
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1.5.0/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+</head>
+<body>
+<h2>RSA Encrypted Chat</h2>
+<input type="text" id="name" placeholder="Your Name" />
+<input type="text" id="message" placeholder="Your Message" />
+<button onclick="sendMessage()">Send</button>
+<ul id="messages"></ul>
+
+<script>
+    const socket = new SockJS('http://localhost:8080/chat');
+    const stompClient = Stomp.over(socket);
+
+    stompClient.connect({}, () => {
+        stompClient.subscribe('/topic/messages', (message) => {
+            const msg = JSON.parse(message.body);
+            document.getElementById('messages').innerHTML += '<li><strong>' + msg.sender + ':</strong> ' + msg.content + '</li>';
+        });
+    });
+
+    function sendMessage() {
+        const name = document.getElementById('name').value;
+        const message = document.getElementById('message').value;
+        stompClient.send("/app/send", {}, JSON.stringify({'sender': name, 'content': message}));
+    }
+</script>
+</body>
+</html>
